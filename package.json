@@ -1,0 +1,35 @@
+{
+  "name": "webext-publisher",
+  "version": "0.1.0",
+  "description": "Publish Chrome extensions and Firefox add-ons from the command line",
+  "type": "module",
+  "packageManager": "tnpm@0.4.7",
+  "bin": {
+    "webextpub": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "tnpm run build"
+  },
+  "dependencies": {
+    "tinyglobby": "^0.2.17",
+    "yauzl": "^3.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/yauzl": "^3.4.0",
+    "fflate": "^0.8.4",
+    "tsdown": "^0.23.10",
+    "typescript": "^7.1.2"
+  },
+  "license": "ISC"
+}

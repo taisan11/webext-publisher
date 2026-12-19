@@ -6,7 +6,7 @@
     "": {
       "name": "webext-publisher",
       "version": "0.1.0",
-      "license": "ISC",
+      "license": "GPL-3.0-or-later",
       "dependencies": {
         "tinyglobby": "^0.2.17",
         "yauzl": "^3.4.0"
@@ -14,7 +14,6 @@
       "devDependencies": {
         "@types/node": "^26.6.12",
         "@types/yauzl": "^3.4.0",
-        "fflate": "^0.8.4",
         "tsdown": "^0.23.10",
         "typescript": "^7.1.2"
       },
@@ -74,7 +73,6 @@
     "node_modules/defu": ["6.1.7","https://registry.npmjs.org/defu/-/defu-6.1.7.tgz","sha512-7z22QmUWiQ/2d0KkdYmANbRUVABpZ9SNYyH5vx6PZ+nE5bcC0l7uFvEfHlyld/HcGBFTL536ClDt3DEcSlEJAQ==",{"name":"defu","dev":true}],
     "node_modules/empathic": ["2.1.0","https://registry.npmjs.org/empathic/-/empathic-2.1.0.tgz","sha512-AnfC1ATldl49/cvZdLPDjBfrRNwbDO05aibiOtzQu3qtlbJtomNLhF30HEtn/7iBz50dlMECqATo3fG0LrdEgw==",{"name":"empathic","engines":{"node":">=14"},"dev":true}],
     "node_modules/fdir": ["6.5.0","https://registry.npmjs.org/fdir/-/fdir-6.5.0.tgz","sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==",{"name":"fdir","peerDependencies":{"picomatch":"^3 || ^4"},"peerDependenciesMeta":{"picomatch":{"optional":true}},"engines":{"node":">=12.0.0"}}],
-    "node_modules/fflate": ["0.8.4","https://registry.npmjs.org/fflate/-/fflate-0.8.4.tgz","sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==",{"name":"fflate","dev":true}],
     "node_modules/get-tsconfig": ["5.0.0-beta.7","https://registry.npmjs.org/get-tsconfig/-/get-tsconfig-5.0.0-beta.7.tgz","sha512-GJFyXMzBJ0PsoY25fwFlo/M8emO5n0w5U6GO3bCFD/5mwuxxOwptAacGM4seBPEe3A7pATofYDbdjB/xNtXTFw==",{"name":"get-tsconfig","dependencies":{"resolve-pkg-maps":"^1.0.0"},"engines":{"node":">=20.20.0"},"funding":"https://github.com/privatenumber/get-tsconfig?sponsor=1","dev":true}],
     "node_modules/hookable": ["6.1.2","https://registry.npmjs.org/hookable/-/hookable-6.1.2.tgz","sha512-+abwxtiEA52GCVIsQqut3S/uKTbUwYIp4Pe/vv+6py5XiXBCqMZHg6pA6Y5qhgLSEys0/cYuPbO0z1QFj5ZCmg==",{"name":"hookable","dev":true}],
     "node_modules/import-without-cache": ["0.4.1","https://registry.npmjs.org/import-without-cache/-/import-without-cache-0.4.1.tgz","sha512-vXoV9PjKHEednCUu01e98TkImxy67e3BJXbTIOmIq4Hyzw3IAwYRcuPkfeTzJzwyyts4kjuA73x+pWJLc4f86A==",{"name":"import-without-cache","engines":{"node":"^22.18.0 || >=24.0.0"},"funding":"https://github.com/sponsors/sxzz","dev":true}],

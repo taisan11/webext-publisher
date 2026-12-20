@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { runPublish } from './commands/publish';
+import { runSetup } from './commands/setup';
 import { runStatus } from './commands/status';
 import type { CommandContext } from './commands/shared';
 import { loadDotEnv } from './env';
 import { PreflightError } from './errors';
 import { runWithHttp, type FetchLike } from './http';
 import { createLogger, errorMessage } from './logger';
+import { loadUserConfig, mergeUserConfigIntoEnv, resolveUserConfigPath } from './user-config';
 
 export interface CliDeps {
   cwd?: string;
@@ -23,10 +25,12 @@ const USAGE = `webextpub - Chrome拡張 / Firefoxアドオンの公開CLI
 使い方:
   webextpub publish [chrome|firefox]... [options]
   webextpub status  [chrome|firefox]... [options]
+  webextpub setup   [chrome|firefox]...
 
 コマンド:
   publish   アップロードして公開を申請する（Firefoxは channel に従う）
   status    公開中・申請中のバージョン状態を表示する
+  setup     APIキーなどの認証情報を対話的に設定する
 
 オプション:
   -c, --config <path>   設定ファイル (デフォルト: ./.webext-publisher.json)
@@ -36,10 +40,11 @@ const USAGE = `webextpub - Chrome拡張 / Firefoxアドオンの公開CLI
   -h, --help            ヘルプを表示する
   -V, --version         バージョンを表示する
 
-環境変数:
+環境変数（環境変数 > .env > ユーザー設定JSON）:
   Chrome (OAuth):  CWS_CLIENT_ID, CWS_CLIENT_SECRET, CWS_REFRESH_TOKEN
   Chrome (SA):     CWS_SERVICE_ACCOUNT_KEY
   Firefox (AMO):   AMO_API_KEY, AMO_API_SECRET
+ユーザー設定JSON: ~/.config/webext-publisher/config.json
 `;
 
 function readCliVersion(): string {
@@ -105,10 +110,10 @@ export async function runCli(argv: string[], deps: CliDeps = {}): Promise<number
 
   const [command, ...targets] = parsed.positionals;
   if (command === undefined) {
-    stderr(`コマンドを指定してください（publish または status）。\n\n${USAGE}`);
+    stderr(`コマンドを指定してください（publish、status、または setup）。\n\n${USAGE}`);
     return 2;
   }
-  if (command !== 'publish' && command !== 'status') {
+  if (command !== 'publish' && command !== 'status' && command !== 'setup') {
     stderr(`不明なコマンドです: ${command}\n\n${USAGE}`);
     return 2;
   }
@@ -120,9 +125,27 @@ export async function runCli(argv: string[], deps: CliDeps = {}): Promise<number
     logger.error('status コマンドでは --zip と --dry-run は使用できません。');
     return 2;
   }
+  if (command === 'setup') {
+    if (values.zip !== undefined || values['dry-run'] === true) {
+      logger.error('setup コマンドでは --zip と --dry-run は使用できません。');
+      return 2;
+    }
+    if (values.config !== undefined) {
+      logger.error('setup コマンドでは --config は使用できません。');
+      return 2;
+    }
+  }
 
   try {
-    const env = loadDotEnv(cwd, deps.env ?? process.env);
+    const baseEnv = deps.env ?? process.env;
+    if (command === 'setup') {
+      const ctx: CommandContext = { cwd, env: baseEnv, logger };
+      return await runSetup({ targets }, ctx);
+    }
+
+    const dotEnv = loadDotEnv(cwd, baseEnv);
+    const storedConfig = await loadUserConfig(resolveUserConfigPath(baseEnv));
+    const env = mergeUserConfigIntoEnv(dotEnv, storedConfig);
     const ctx: CommandContext = { cwd, env, logger };
 
     return await runWithHttp(deps, async () => {

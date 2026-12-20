@@ -20,6 +20,8 @@ npmレジストリへ公開後は `tnpm exec --package=webext-publisher -- webex
 ## 使い方
 
 ```bash
+webextpub setup                      # APIキーなどを対話的に設定
+webextpub setup firefox              # Firefoxのみ設定
 webextpub publish                    # 設定済みの全ターゲット（chrome → firefox）
 webextpub publish chrome             # Chromeのみ
 webextpub publish firefox chrome     # 両方（指定順）
@@ -36,7 +38,7 @@ webextpub status firefox             # Firefoxのみ
 | `--verbose` | ポーリング経過・検出候補・APIエラー詳細を表示 |
 | `-h, --help` / `-V, --version` | ヘルプ / バージョン |
 
-終了コードは `0` 成功、`1` ターゲットの失敗（APIエラー・検証エラー・タイムアウト）、`2` 使い方・設定・事前チェックのエラーです。失敗しても残りのターゲットは続行し、最後にサマリーを表示します。
+終了コードは `0` 成功、`1` ターゲットの失敗（APIエラー・検証エラー・タイムアウト）、`2` 使い方・設定・事前チェックのエラー、`130` `setup` のキャンセルです。失敗しても残りのターゲットは続行し、最後にサマリーを表示します。
 
 ## 設定ファイル `.webext-publisher.json`
 
@@ -71,9 +73,41 @@ webextpub status firefox             # Firefoxのみ
 
 同じフレームワークで複数バージョンのzipが残っている場合は更新日時が最も新しいものを採用します。複数フレームワークのzipが混在している場合は、`zip` で使用ファイルを明示指定してください。
 
-## 認証情報（環境変数）
+## 認証情報の設定（`setup`）
 
-認証情報は設定ファイルに書かず、環境変数またはカレントディレクトリの `.env` に設定します。既存の環境変数が `.env` より優先されます。
+`webextpub setup` を実行すると、矢印キー・Space・Enter で操作する簡易TUIで認証情報を対話的に入力できます（Ctrl+C でキャンセル）。`webextpub setup chrome` や `webextpub setup firefox` のようにターゲットを指定すると、そのターゲットだけを設定できます。設定済みの項目は空のまま Enter で維持されます。
+
+入力した認証情報はJSONとして `~/.config/webext-publisher/config.json` に保存されます（`XDG_CONFIG_HOME` が設定されている場合は `$XDG_CONFIG_HOME/webext-publisher/config.json`）。ディレクトリは `0700`、ファイルは `0600` で作成されます。
+
+```json
+{
+  "chrome": {
+    "auth": "oauth",
+    "clientId": "xxxxxxxx.apps.googleusercontent.com",
+    "clientSecret": "xxxxxxxx",
+    "refreshToken": "xxxxxxxx"
+  },
+  "firefox": {
+    "apiKey": "user:12345678:123",
+    "apiSecret": "xxxxxxxx"
+  }
+}
+```
+
+Chrome でサービスアカウントを使う場合は `chrome` を次のようにします。
+
+```json
+{
+  "chrome": {
+    "auth": "serviceAccount",
+    "serviceAccountKey": "/absolute/path/to/service-account-key.json"
+  }
+}
+```
+
+## 認証情報（環境変数・`.env`）
+
+認証情報はプロジェクトの設定ファイルには書かず、環境変数、カレントディレクトリの `.env`、または上記のユーザー設定JSONに設定します。優先順位は「環境変数 > `.env` > ユーザー設定JSON」です。
 
 | ターゲット | 変数 |
 |---|---|

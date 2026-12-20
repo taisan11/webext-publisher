@@ -1,6 +1,6 @@
 {
   "name": "@taisan11/webext-publisher",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Publish Chrome extensions and Firefox add-ons from the command line",
   "type": "module",
   "packageManager": "tnpm@0.4.7",
